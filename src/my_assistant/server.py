@@ -1,3 +1,4 @@
+import asyncio
 from datetime import date, datetime
 from zoneinfo import ZoneInfo
 
@@ -6,8 +7,10 @@ from mcp.server import MCPServer
 from mcp.server.mcpserver.exceptions import ToolError
 
 from my_assistant.config import settings
+from my_assistant.db import create_tables, get_cached_search, save_search
 
 mcp = MCPServer("my-assistant")
+
 
 @mcp.tool()
 def get_current_time(timezone: str = "Asia/Kolkata") -> str:
@@ -15,23 +18,26 @@ def get_current_time(timezone: str = "Asia/Kolkata") -> str:
     now = datetime.now(ZoneInfo(timezone))
     return now.strftime("%A, %d %B %Y, %I:%M %p")
 
-# @mcp.tool()
-# def days_until(target_date: str) -> int:
-#     """____"""
-#     today = datetime.now(ZoneInfo("Asia/Kolkata")).date()
-#     target = "2027-01-26"
-#     return (a - b).days
 
 @mcp.tool()
 def days_until(target_date: str) -> int:
     """Get the number of days from today until a date. The date must be in YYYY-MM-DD format, for example 2027-01-26."""
     today = datetime.now(ZoneInfo("Asia/Kolkata")).date()
-    target = date.fromisoformat(target_date)
+    try:
+        target = date.fromisoformat(target_date)
+    except ValueError as error:
+        raise ToolError("Date must be in YYYY-MM-DD format, for example 2027-01-26") from error
     return (target - today).days
+
 
 @mcp.tool()
 async def web_search(query: str) -> list[dict]:
     """Search the web for current information. Returns the title, URL and a short summary of each result."""
+    cache_key = query.strip().lower()
+    cached = await get_cached_search(cache_key)
+    if cached is not None:
+        return cached
+
     async with httpx.AsyncClient(timeout=20) as client:
         try:
             response = await client.post(
@@ -46,9 +52,13 @@ async def web_search(query: str) -> list[dict]:
             raise ToolError("Could not reach the search service") from error
 
     results = response.json()["results"]
-    return [{"title": r["title"], "url": r["url"], "summary": r["content"]} for r in results]
+    cleaned = [{"title": r["title"], "url": r["url"], "summary": r["content"]} for r in results]
+    await save_search(cache_key, cleaned)
+    return cleaned
+
 
 def main() -> None:
+    asyncio.run(create_tables())
     mcp.run()
 
 

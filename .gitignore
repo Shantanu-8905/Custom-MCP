@@ -9,3 +9,6 @@ wheels/
 # Virtual environments
 .venv
 .env
+*.db
+credentials.json
+token.json
