@@ -1,0 +1,6 @@
+winget install astral-sh.uv
+winget install OpenJS.NodeJS.LTS
+
+uv init --package --python 3.14 my-assistant
+cd my-assistant
+uv add "mcp==2.4.1" tzdata
