@@ -8,6 +8,7 @@ from mcp.server.mcpserver.exceptions import ToolError
 
 from my_assistant.config import settings
 from my_assistant.db import create_tables, get_cached_search, save_search
+from my_assistant.maps import get_route, search_places
 
 mcp = MCPServer("my-assistant")
 
@@ -56,6 +57,16 @@ async def web_search(query: str) -> list[dict]:
     await save_search(cache_key, cleaned)
     return cleaned
 
+@mcp.tool()
+async def find_place(query: str) -> list[dict]:
+    """Find places by name or address on OpenStreetMap. Include the city, for example Shaniwar Wada, Pune."""
+    return await search_places(query)
+
+
+@mcp.tool()
+async def travel_time(origin: str, destination: str) -> dict:
+    """Get the driving distance and time between two places. Include the city in both. The time does not include live traffic, so tell the user that."""
+    return await get_route(origin, destination)
 
 def main() -> None:
     asyncio.run(create_tables())
