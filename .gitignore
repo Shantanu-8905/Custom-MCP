@@ -15,3 +15,7 @@ wheels/
 credentials*.json
 client_secret_*.json
 token*.json
+
+# Notes kept only on this computer
+*.md
+!/README.md

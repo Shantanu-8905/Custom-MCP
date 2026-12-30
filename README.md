@@ -145,7 +145,7 @@ The tests use a fake Groq server and a temporary database, so they need no keys 
 
 ## Limits
 
-- It runs only on your own computer. It has a login, but it needs more work before it can go online. See [SECURITY.md](SECURITY.md).
+- It runs only on your own computer. It has a login, but it needs more work before it can go online.
 - It cannot book, order or pay. Prices can change, so check them on the site.
 - The list of movies comes from recent news about releases in India. Open the card to see which ones are playing in your city, and when.
 - Travel times do not include traffic and are too short for busy cities.
@@ -171,8 +171,6 @@ The tests use a fake Groq server and a temporary database, so they need no keys 
 | `web/app/` | Login page and chat page |
 | `web/app/demo.ts` | Sample answers for the public demo |
 | `tests/` | Automatic tests |
-
-Recent changes are in [CHANGELOG.md](CHANGELOG.md). Notes for AI coding agents are in [AGENTS.md](AGENTS.md).
 
 ## Credits
 
