@@ -1,4 +1,5 @@
 import type { Card } from "./cards";
+import { demoApi, demoStream, isDemo } from "./demo";
 
 export type Step = { id: string; name: string; arguments: Record<string, unknown>; state: "working" | "done" | "failed" };
 
@@ -21,6 +22,7 @@ async function checkResponse(response: Response) {
 }
 
 export async function callApi(path: string, options?: RequestInit) {
+  if (isDemo) return demoApi(path, options);
   const response = await fetch(`/api${path}`, options);
   await checkResponse(response);
   return response.status === 204 ? null : response.json();
@@ -33,6 +35,7 @@ export async function streamChat(
   signal: AbortSignal,
   onEvent: (event: StreamEvent, seconds: number) => void,
 ) {
+  if (isDemo) return demoStream(message, conversationId, signal, onEvent);
   const started = performance.now();
   const response = await fetch("/api/chat", {
     method: "POST",

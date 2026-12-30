@@ -46,6 +46,9 @@ async def create_tables() -> None:
                 message_id INTEGER PRIMARY KEY REFERENCES messages(id),
                 items TEXT NOT NULL
             );
+            CREATE TABLE IF NOT EXISTS pins (
+                conversation_id TEXT PRIMARY KEY REFERENCES conversations(id)
+            );
             CREATE TABLE IF NOT EXISTS owner (
                 id INTEGER PRIMARY KEY CHECK (id = 1),
                 username TEXT NOT NULL,

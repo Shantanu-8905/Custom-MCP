@@ -10,7 +10,7 @@ const geistSans = Geist({
 
 export const metadata: Metadata = {
   title: "My Assistant",
-  description: "A personal assistant for dates, web search, places and travel times",
+  description: "An AI assistant with its own MCP tools for places, flights, shopping, videos, calendar and email",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

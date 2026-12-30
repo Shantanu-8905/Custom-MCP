@@ -83,7 +83,7 @@ async def test_chat_is_saved_and_remembered(monkeypatch):
         saved = (await client.get(f"/conversations/{conversation_id}")).json()
         chats = (await client.get("/conversations")).json()
     assert [message["text"] for message in saved] == ["I am Asha", "Hi Asha", "What is my name?", "Asha"]
-    assert chats == [{"id": conversation_id, "title": "I am Asha"}]
+    assert chats == [{"id": conversation_id, "title": "I am Asha", "pinned": False}]
 
 
 async def test_deleted_chat_is_gone(monkeypatch):
@@ -93,6 +93,29 @@ async def test_deleted_chat_is_gone(monkeypatch):
         await client.delete(f"/conversations/{conversation_id}")
         assert (await client.get("/conversations")).json() == []
     assert (await ask("Still there?", conversation_id)).status_code == 404
+
+
+async def test_rename_and_pin(monkeypatch):
+    use_fake_groq(monkeypatch, [groq_reply({"content": "Hi"}) for _ in range(3)])
+    first = events(await ask("First"))[-1]["conversation_id"]
+    await ask("Second")
+    async with make_client() as client:
+
+        async def titles():
+            return [(chat["title"], chat["pinned"]) for chat in (await client.get("/conversations")).json()]
+
+        address = f"/conversations/{first}"
+        assert (await client.patch(address, json={"title": "  Trip plan "})).status_code == 204
+        assert await titles() == [("Second", False), ("Trip plan", False)]
+        for _ in range(2):
+            assert (await client.patch(address, json={"pinned": True})).status_code == 204
+        assert await titles() == [("Trip plan", True), ("Second", False)]
+        await ask("More", first)
+        assert (await titles())[0] == ("Trip plan", True)
+        await client.patch(address, json={"pinned": False})
+        assert ("Trip plan", False) in await titles()
+        assert (await client.patch(address, json={"title": "   "})).status_code == 422
+        assert (await client.patch("/conversations/none", json={"pinned": True})).status_code == 404
 
 
 async def test_failed_message_is_not_saved(monkeypatch):

@@ -1,6 +1,9 @@
 import type { NextConfig } from "next";
 
+const demo = process.env.VERCEL ? "1" : (process.env.NEXT_PUBLIC_DEMO ?? "");
+
 const nextConfig: NextConfig = {
+  env: { NEXT_PUBLIC_DEMO: demo },
   devIndicators: false,
   poweredByHeader: false,
   async headers() {
@@ -16,6 +19,7 @@ const nextConfig: NextConfig = {
     ];
   },
   async rewrites() {
+    if (demo) return [];
     return [{ source: "/api/:path*", destination: "http://127.0.0.1:8000/:path*" }];
   },
   cacheComponents: true,

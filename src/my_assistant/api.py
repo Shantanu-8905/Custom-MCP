@@ -84,6 +84,11 @@ class ChatRequest(BaseModel):
     area: str = Field(default="", max_length=100)
 
 
+class ChatChanges(BaseModel):
+    title: str | None = Field(default=None, max_length=100, pattern=r"\S")
+    pinned: bool | None = None
+
+
 class LoginRequest(BaseModel):
     model_config = ConfigDict(hide_input_in_errors=True)
 
@@ -316,6 +321,13 @@ async def get_conversation(conversation_id: str) -> list[dict]:
     if not messages:
         raise HTTPException(status_code=404, detail="Chat not found")
     return messages
+
+
+@app.patch("/conversations/{conversation_id}", status_code=204)
+async def change_conversation(conversation_id: str, changes: ChatChanges) -> None:
+    title = changes.title.strip() if changes.title else None
+    if not await chats.change_conversation(conversation_id, title, changes.pinned):
+        raise HTTPException(status_code=404, detail="Chat not found")
 
 
 @app.delete("/conversations/{conversation_id}", status_code=204)

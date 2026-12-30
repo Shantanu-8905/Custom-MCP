@@ -34,7 +34,7 @@ The web app also has:
 - a **Your area** setting in Customize, for questions like "ATM near me"
 - a login page, with one login that belongs to you
 - a Connections panel to connect and disconnect Google Calendar and Gmail
-- saved chats that you can search, reopen, continue, download and delete
+- saved chats that you can search, reopen, continue, rename, pin, download and delete
 - themes, colors, text size, a custom assistant name and a sidebar you can hide
 
 ## How it works
@@ -119,6 +119,22 @@ In Claude Desktop, open **Settings > Developer > Edit Config** and copy the path
 uv run python add_to_claude.py "path_to_claude_desktop_config.json"
 ```
 
+## Put the public demo on Vercel
+
+The public demo is the page only, with sample answers. It needs no keys, no backend and no database, so visitors never reach your Gmail, calendar or chats.
+
+1. In [Vercel](https://vercel.com/new), import this repository.
+2. Set **Root Directory** to `web`. Keep the other settings, and add no environment variables.
+3. Click **Deploy**.
+
+The page switches to demo mode by itself on Vercel. To see it on your computer, run this in `web`:
+
+```powershell
+$env:NEXT_PUBLIC_DEMO="1"; npm run dev
+```
+
+Close that terminal afterwards to go back to the full version.
+
 ## Tests
 
 ```powershell
@@ -153,6 +169,7 @@ The tests use a fake Groq server and a temporary database, so they need no keys 
 | `src/my_assistant/google_auth.py` | Google sign-in for the Connections panel |
 | `src/my_assistant/google_data.py` | Reads Calendar and Gmail |
 | `web/app/` | Login page and chat page |
+| `web/app/demo.ts` | Sample answers for the public demo |
 | `tests/` | Automatic tests |
 
 Recent changes are in [CHANGELOG.md](CHANGELOG.md). Notes for AI coding agents are in [AGENTS.md](AGENTS.md).

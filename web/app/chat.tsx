@@ -3,6 +3,8 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import { callApi, streamChat, type StreamEvent } from "./api";
 import { ConnectionsDialog, type Connected } from "./connections-dialog";
+import { ChatRow, type SavedChat } from "./chat-row";
+import { isDemo, repository, samples } from "./demo";
 import { Orb } from "./orb";
 import { Reply, type Message } from "./reply";
 import { defaultSettings } from "./settings";
@@ -10,7 +12,6 @@ import { SettingsDialog } from "./settings-dialog";
 import { Space } from "./space";
 import { useSettings } from "./use-settings";
 
-type SavedChat = { id: string; title: string };
 
 const googleExamples = [
   { topic: "Calendar", service: "calendar", question: "What is on my calendar tomorrow?" },
@@ -69,7 +70,7 @@ export function Chat({ onSignOut }: { onSignOut: () => void }) {
   const [connected, setConnected] = useState<Connected>({ calendar: false, gmail: false });
   const scroller = useRef<HTMLDivElement>(null);
   const content = useRef<HTMLDivElement>(null);
-  const follow = useRef(true);
+  const follow = useRef(false);
   const stopper = useRef<AbortController | null>(null);
   const dialog = useRef<HTMLDialogElement>(null);
   const connections = useRef<HTMLDialogElement>(null);
@@ -77,7 +78,7 @@ export function Chat({ onSignOut }: { onSignOut: () => void }) {
 
   const name = settings.name.trim() || defaultSettings.name;
   const busy = loading || thinking;
-  const suggestions = [...googleExamples.filter((example) => connected[example.service]), ...examples].slice(0, 6);
+  const suggestions = isDemo ? samples : [...googleExamples.filter((example) => connected[example.service]), ...examples].slice(0, 6);
   const sidebarShown = settings.sidebar === "shown";
   const visibleChats = chats.filter((chat) => chat.title.toLowerCase().includes(filter.trim().toLowerCase()));
 
@@ -144,6 +145,7 @@ export function Chat({ onSignOut }: { onSignOut: () => void }) {
   }
 
   function newChat() {
+    follow.current = false;
     setChatId(null);
     setMessages([]);
     setError("");
@@ -166,6 +168,17 @@ export function Chat({ onSignOut }: { onSignOut: () => void }) {
       await callApi(`/conversations/${chat.id}`, { method: "DELETE" });
       setChats(await callApi("/conversations"));
       if (chat.id === chatId) newChat();
+    });
+  }
+
+  function changeChat(chat: SavedChat, changes: { title?: string; pinned?: boolean }) {
+    run(async () => {
+      await callApi(`/conversations/${chat.id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(changes),
+      });
+      setChats(await callApi("/conversations"));
     });
   }
 
@@ -264,28 +277,15 @@ export function Chat({ onSignOut }: { onSignOut: () => void }) {
         )}
         <ul className="flex min-h-0 flex-1 flex-col gap-0.5 overflow-y-auto">
           {visibleChats.map((chat) => (
-            <li
+            <ChatRow
               key={chat.id}
-              className={`step flex items-center rounded-2xl transition-colors ${chat.id === chatId ? "bg-panel font-medium" : "hover:bg-panel"}`}
-            >
-              <button
-                onClick={() => openChat(chat.id)}
-                disabled={busy}
-                aria-current={chat.id === chatId}
-                title={chat.title}
-                className="min-w-0 flex-1 truncate px-3 py-2 text-left"
-              >
-                {chat.title}
-              </button>
-              <button
-                onClick={() => deleteChat(chat)}
-                disabled={busy}
-                aria-label={`Delete ${chat.title}`}
-                className="px-3 py-2 text-muted hover:text-danger"
-              >
-                ×
-              </button>
-            </li>
+              chat={chat}
+              current={chat.id === chatId}
+              busy={busy}
+              onOpen={() => openChat(chat.id)}
+              onChange={(changes) => changeChat(chat, changes)}
+              onDelete={() => deleteChat(chat)}
+            />
           ))}
           {chats.length > 0 && visibleChats.length === 0 && (
             <li className="px-3 py-2 text-muted">No chats match that search.</li>
@@ -303,13 +303,15 @@ export function Chat({ onSignOut }: { onSignOut: () => void }) {
         >
           Customize
         </button>
-        <button
-          onClick={signOut}
-          disabled={busy}
-          className="rounded-2xl border border-line px-4 py-2 text-left hover:bg-panel disabled:opacity-60"
-        >
-          Sign out
-        </button>
+        {!isDemo && (
+          <button
+            onClick={signOut}
+            disabled={busy}
+            className="rounded-2xl border border-line px-4 py-2 text-left hover:bg-panel disabled:opacity-60"
+          >
+            Sign out
+          </button>
+        )}
       </nav>
 
       <main className="relative flex min-w-0 flex-1 flex-col gap-3">
@@ -332,6 +334,14 @@ export function Chat({ onSignOut }: { onSignOut: () => void }) {
             </button>
           )}
         </header>
+        {isDemo && (
+          <p className="px-5 text-sm text-muted">
+            Public demo with sample answers.{" "}
+            <a href={repository} target="_blank" rel="noopener noreferrer" className="text-accent-text underline">
+              See the code
+            </a>
+          </p>
+        )}
 
         <div ref={scroller} onScroll={watchScroll} className="flex-1 overflow-y-auto rounded-3xl px-1 md:px-4">
           <div ref={content} className="mx-auto flex min-h-full max-w-3xl flex-col gap-5 py-4">

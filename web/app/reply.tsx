@@ -70,7 +70,7 @@ function Steps({ steps }: { steps: Step[] }) {
           <span className="min-w-0">
             <span className="text-accent-text">{label(step.name, step.state)}</span>
             <span className="text-muted wrap-anywhere">
-              {" "}
+              {Object.values(step.arguments).some(Boolean) && ": "}
               {Object.values(step.arguments).filter(Boolean).join(step.name === "travel_time" ? " to " : ", ")}
               {step.state === "failed" && " (did not work, trying again)"}
             </span>
