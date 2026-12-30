@@ -78,7 +78,7 @@
 
 import { useState, type FormEvent } from "react";
 
-type Message = { role: "user" | "assistant"; text: string };
+type Message = { role: "user" | "assistant"; text: string; tools?: string[] };
 
 export default function Home() {
   const [messages, setMessages] = useState<Message[]>([]);
@@ -91,7 +91,8 @@ export default function Home() {
     const text = input.trim();
     if (!text || loading) return;
 
-    setMessages((current) => [...current, { role: "user", text }]);
+    const history: Message[] = [...messages, { role: "user", text }];
+    setMessages(history);
     setInput("");
     setError("");
     setLoading(true);
@@ -100,14 +101,14 @@ export default function Home() {
       const response = await fetch("/api/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ message: text }),
+        body: JSON.stringify({ messages: history }),
       });
       const data = await response.json().catch(() => null);
       if (!response.ok) {
         const detail = data?.detail;
         throw new Error(typeof detail === "string" ? detail : "The backend is not responding. Is it running?");
       }
-      setMessages((current) => [...current, { role: "assistant", text: data.reply }]);
+      setMessages([...history, { role: "assistant", text: data.reply, tools: data.tools_used }]);
     } catch (problem) {
       setError(problem instanceof Error ? problem.message : "Something went wrong");
     } finally {
@@ -131,6 +132,9 @@ export default function Home() {
             }
           >
             {message.text}
+            {message.tools && message.tools.length > 0 && (
+              <span className="mt-1 block text-sm text-foreground/60">Used: {message.tools.join(", ")}</span>
+            )}
           </p>
         ))}
         {loading && <p className="text-foreground/60">Thinking...</p>}
