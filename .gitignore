@@ -8,9 +8,10 @@ wheels/
 
 # Virtual environments
 .venv
+
+# Secrets and private data
 .env
 *.db
 credentials.json
-token.json
-credentials.json
+client_secret_*.json
 token.json

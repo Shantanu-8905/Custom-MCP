@@ -1,7 +1,7 @@
 [project]
 name = "my-assistant"
 version = "0.1.0"
-description = "Add your description here"
+description = "A personal AI assistant with its own MCP tools"
 readme = "README.md"
 authors = [
     { name = "shanthanu", email = "desaishantanu8905@gmail.com" }

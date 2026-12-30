@@ -7,15 +7,42 @@ DB_PATH = "assistant.db"
 CACHE_SECONDS = 60 * 60
 
 
+# async def create_tables() -> None:
+#     async with aiosqlite.connect(DB_PATH) as db:
+#         await db.execute(
+#             """
+#             CREATE TABLE IF NOT EXISTS search_cache (
+#                 query TEXT PRIMARY KEY,
+#                 results TEXT NOT NULL,
+#                 created_at REAL NOT NULL
+#             )
+#             """
+#         )
+#         await db.commit()
+
 async def create_tables() -> None:
     async with aiosqlite.connect(DB_PATH) as db:
-        await db.execute(
+        await db.executescript(
             """
             CREATE TABLE IF NOT EXISTS search_cache (
                 query TEXT PRIMARY KEY,
                 results TEXT NOT NULL,
                 created_at REAL NOT NULL
-            )
+            );
+            CREATE TABLE IF NOT EXISTS conversations (
+                id TEXT PRIMARY KEY,
+                title TEXT NOT NULL,
+                updated_at REAL NOT NULL
+            );
+            CREATE TABLE IF NOT EXISTS messages (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                conversation_id TEXT NOT NULL REFERENCES conversations(id),
+                role TEXT NOT NULL,
+                text TEXT NOT NULL,
+                tools TEXT NOT NULL,
+                created_at REAL NOT NULL
+            );
+            CREATE INDEX IF NOT EXISTS messages_by_conversation ON messages (conversation_id, id);
             """
         )
         await db.commit()

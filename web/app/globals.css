@@ -1,26 +1,311 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #e6eef2;
+  --panel: rgb(255 255 255 / 0.55);
+  --foreground: #10202a;
+  --muted: #435662;
+  --line: rgb(16 32 42 / 0.16);
+  --glass: rgb(255 255 255 / 0.5);
+  --glass-solid: rgb(248 251 252 / 0.94);
+  --shine: rgb(255 255 255 / 0.95);
+  --shade: rgb(16 32 42 / 0.12);
+  --glow: 32%;
+  --accent: #0f766e;
+  --accent-text: color-mix(in oklab, var(--accent) 88%, black);
+  --dot: var(--accent);
+  --danger: #b3261e;
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  --background: #08121a;
+  --panel: rgb(255 255 255 / 0.08);
+  --foreground: #eaf1f4;
+  --muted: #a9bcc6;
+  --line: rgb(255 255 255 / 0.15);
+  --glass: rgb(30 48 60 / 0.42);
+  --glass-solid: rgb(18 31 40 / 0.94);
+  --shine: rgb(255 255 255 / 0.34);
+  --shade: rgb(0 0 0 / 0.4);
+  --glow: 42%;
+  --accent-text: color-mix(in oklab, var(--accent) 45%, white);
+  --dot: color-mix(in oklab, var(--accent) 40%, white);
+  --danger: #ff9a91;
+  color-scheme: dark;
+}
+
+:root[data-accent="blue"] {
+  --accent: #1f5fae;
+}
+:root[data-accent="plum"] {
+  --accent: #8b3069;
+}
+:root[data-accent="forest"] {
+  --accent: #3f6b22;
+}
+:root[data-accent="slate"] {
+  --accent: #4a5b6b;
+}
+
+:root[data-size="small"] {
+  font-size: 14px;
+}
+:root[data-size="large"] {
+  font-size: 19px;
 }
 
 @theme inline {
   --color-background: var(--background);
+  --color-panel: var(--panel);
   --color-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-accent: var(--accent);
+  --color-accent-text: var(--accent-text);
+  --color-danger: var(--danger);
+  --color-dot: var(--dot);
   --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  background: var(--background);
 }
 
 body {
-  background: var(--background);
+  isolation: isolate;
+  min-height: 100dvh;
+  background:
+    radial-gradient(60rem 40rem at 8% 0%, color-mix(in oklab, var(--accent) var(--glow), transparent), transparent 70%),
+    radial-gradient(55rem 42rem at 100% 100%, color-mix(in oklab, var(--accent) var(--glow), transparent), transparent 70%);
+  background-attachment: fixed;
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-geist-sans), system-ui, sans-serif;
+}
+
+.glass {
+  position: relative;
+  border: 1px solid var(--line);
+  background: linear-gradient(160deg, color-mix(in oklab, var(--shine) 22%, transparent), transparent 45%), var(--glass);
+  backdrop-filter: blur(8px) saturate(170%);
+  box-shadow:
+    inset 0 1px 0 var(--shine),
+    inset 1px 0 0 color-mix(in oklab, var(--shine) 35%, transparent),
+    inset 0 -1px 0 color-mix(in oklab, var(--shine) 25%, transparent),
+    0 12px 32px -12px var(--shade);
+}
+.glass-accent {
+  background: linear-gradient(165deg, rgb(255 255 255 / 0.18), transparent 50%), color-mix(in oklab, var(--accent) 92%, transparent);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.45),
+    inset 0 -1px 0 rgb(0 0 0 / 0.15),
+    0 8px 20px -10px var(--shade);
+}
+.glass-solid {
+  background: var(--glass-solid);
+}
+@media (prefers-reduced-transparency: reduce) {
+  .glass {
+    background: var(--glass-solid);
+    backdrop-filter: none;
+  }
+}
+
+button {
+  cursor: pointer;
+}
+button:disabled {
+  cursor: default;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent-text);
+  outline-offset: 2px;
+}
+textarea:focus-visible {
+  outline: none;
+}
+
+.thinking {
+  display: flex;
+  gap: 0.4rem;
+  padding: 0.5rem;
+  perspective: 120px;
+}
+.thinking i {
+  width: 0.45rem;
+  height: 0.45rem;
+  border-radius: 50%;
+  background: var(--dot);
+  box-shadow: 0 0 10px var(--dot);
+  animation: from-the-back 1.5s infinite both cubic-bezier(0.3, 0, 0.3, 1);
+}
+.thinking i:nth-child(2) {
+  animation-delay: 0.16s;
+}
+.thinking i:nth-child(3) {
+  animation-delay: 0.32s;
+}
+.thinking i:nth-child(4) {
+  animation-delay: 0.48s;
+}
+@keyframes from-the-back {
+  0% {
+    opacity: 0;
+    transform: translateZ(-420px);
+  }
+  55% {
+    opacity: 1;
+    transform: translateZ(15px);
+  }
+  100% {
+    opacity: 0;
+    transform: translateZ(50px);
+  }
+}
+
+.shimmer {
+  color: transparent;
+  background: linear-gradient(100deg, var(--muted) 35%, var(--foreground) 50%, var(--muted) 65%) 100% 0 / 250% 100%;
+  background-clip: text;
+  animation: shimmer 1.8s linear infinite;
+}
+@keyframes shimmer {
+  to {
+    background-position: -50% 0;
+  }
+}
+
+.orb {
+  position: relative;
+  isolation: isolate;
+  display: block;
+  overflow: hidden;
+  border-radius: 50%;
+  background: color-mix(in oklab, var(--accent) 55%, black);
+  box-shadow:
+    inset 0 0.12em 0.3em rgb(255 255 255 / 0.55),
+    inset 0 -0.3em 0.6em rgb(0 0 0 / 0.35),
+    0 0 1.6em -0.2em var(--dot);
+}
+.orb i {
+  position: absolute;
+  inset: 8%;
+  border-radius: 46% 54% 60% 40% / 50% 42% 58% 50%;
+  background: radial-gradient(circle at 30% 30%, var(--dot), transparent 65%);
+  animation: swirl 11s linear infinite;
+}
+.orb i:nth-child(2) {
+  inset: -12% 22% 26% -8%;
+  background: radial-gradient(circle at 60% 60%, var(--accent), transparent 70%);
+  animation-duration: 8s;
+  animation-direction: reverse;
+}
+.orb i:nth-child(3) {
+  inset: 30% -10% -8% 24%;
+  background: radial-gradient(circle at 45% 40%, rgb(255 255 255 / 0.75), transparent 55%);
+  animation-duration: 14s;
+}
+.orb[data-thinking="true"] {
+  animation: breathe 1.4s ease-in-out infinite;
+}
+.orb[data-thinking="true"] i {
+  animation-duration: 1.8s;
+}
+@keyframes swirl {
+  to {
+    transform: rotate(1turn);
+  }
+}
+@keyframes breathe {
+  50% {
+    transform: scale(1.1);
+  }
+}
+
+.step {
+  animation: arrive 0.35s ease-out;
+}
+.step-mark {
+  width: 0.7rem;
+  height: 0.7rem;
+  border-radius: 50%;
+  border: 2px solid var(--accent-text);
+}
+.step[data-state="working"] .step-mark {
+  border-right-color: transparent;
+  animation: swirl 0.7s linear infinite;
+}
+.step[data-state="done"] .step-mark {
+  background: var(--accent-text);
+}
+.step[data-state="failed"] .step-mark {
+  border-color: var(--danger);
+}
+
+.caret {
+  display: inline-block;
+  width: 0.5em;
+  height: 1.05em;
+  margin-left: 0.15em;
+  vertical-align: -0.15em;
+  border-radius: 0.15em;
+  background: var(--dot);
+  box-shadow: 0 0 12px var(--dot);
+}
+
+.answer {
+  transform-origin: 0 0;
+  animation: arrive 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.15);
+}
+.question {
+  transform-origin: 100% 100%;
+  animation: arrive 0.4s cubic-bezier(0.2, 0.9, 0.3, 1.15);
+}
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+}
+
+.composer {
+  transition: box-shadow 0.3s;
+}
+.composer[data-thinking="true"] {
+  animation: glow 1.8s ease-in-out infinite;
+}
+@keyframes glow {
+  50% {
+    border-color: var(--dot);
+    box-shadow:
+      inset 0 1px 0 var(--shine),
+      0 0 28px -6px var(--dot);
+  }
+}
+
+@media (min-width: 48rem) {
+  .sidebar {
+    transition:
+      margin 0.4s cubic-bezier(0.3, 0, 0.1, 1),
+      opacity 0.3s,
+      transform 0.4s cubic-bezier(0.3, 0, 0.1, 1);
+  }
+  :root[data-sidebar="hidden"] .sidebar {
+    margin-left: -19rem;
+    opacity: 0;
+    transform: translateX(-2rem) scale(0.97);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+  .shimmer {
+    color: var(--muted);
+  }
 }
