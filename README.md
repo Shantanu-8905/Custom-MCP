@@ -4,6 +4,10 @@ A personal AI assistant with its own tools. You ask a question in plain English,
 
 The tools live in an [MCP](https://modelcontextprotocol.io) server, so the same code works in this web app and in Claude Desktop.
 
+**[Try the live demo](https://custom-mcp-server-one.vercel.app/)** or **[watch the 48-second video](demo%20video/my-assistant-demo.mp4)**. Both use sample data.
+
+[![The assistant looking for a petrol pump and showing the results](docs/demo.gif)](https://custom-mcp-server-one.vercel.app/)
+
 ![The chat page, showing an answer and the step used to find it](docs/screenshot.png)
 
 ## What it can do
@@ -120,6 +124,8 @@ uv run python add_to_claude.py "path_to_claude_desktop_config.json"
 ```
 
 ## Put the public demo on Vercel
+
+The live demo is at <https://custom-mcp-server-one.vercel.app/>.
 
 The public demo is the page only, with sample answers. It needs no keys, no backend and no database, so visitors never reach your Gmail, calendar or chats.
 
