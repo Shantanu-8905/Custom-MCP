@@ -1,17 +1,21 @@
+import type { Card } from "./cards";
+
 export type Step = { id: string; name: string; arguments: Record<string, unknown>; state: "working" | "done" | "failed" };
 
 export type StreamEvent =
   | { type: "thinking"; text: string }
   | { type: "tool"; id: string; name: string; arguments: Record<string, unknown> }
-  | { type: "tool_done"; id: string; ok: boolean }
+  | { type: "tool_done"; id: string; ok: boolean; cards?: Card[] }
   | { type: "text"; text: string }
   | { type: "done"; conversation_id: string; reply: string; tools_used: string[] }
   | { type: "error"; detail: string };
 
+export const SIGNED_OUT = "signed-out";
 const NOT_RUNNING = "The backend is not responding. Is it running?";
 
 async function checkResponse(response: Response) {
   if (response.ok) return;
+  if (response.status === 401) dispatchEvent(new Event(SIGNED_OUT));
   const data = await response.json().catch(() => null);
   throw new Error(typeof data?.detail === "string" ? data.detail : NOT_RUNNING);
 }
@@ -25,6 +29,7 @@ export async function callApi(path: string, options?: RequestInit) {
 export async function streamChat(
   message: string,
   conversationId: string | null,
+  area: string,
   signal: AbortSignal,
   onEvent: (event: StreamEvent, seconds: number) => void,
 ) {
@@ -32,7 +37,7 @@ export async function streamChat(
   const response = await fetch("/api/chat", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ message, conversation_id: conversationId }),
+    body: JSON.stringify({ message, conversation_id: conversationId, area }),
     signal,
   });
   await checkResponse(response);

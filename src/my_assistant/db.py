@@ -42,6 +42,20 @@ async def create_tables() -> None:
                 tools TEXT NOT NULL,
                 created_at REAL NOT NULL
             );
+            CREATE TABLE IF NOT EXISTS cards (
+                message_id INTEGER PRIMARY KEY REFERENCES messages(id),
+                items TEXT NOT NULL
+            );
+            CREATE TABLE IF NOT EXISTS owner (
+                id INTEGER PRIMARY KEY CHECK (id = 1),
+                username TEXT NOT NULL,
+                salt BLOB NOT NULL,
+                password_hash BLOB NOT NULL
+            );
+            CREATE TABLE IF NOT EXISTS sessions (
+                token_hash TEXT PRIMARY KEY,
+                expires_at REAL NOT NULL
+            );
             CREATE INDEX IF NOT EXISTS messages_by_conversation ON messages (conversation_id, id);
             """
         )

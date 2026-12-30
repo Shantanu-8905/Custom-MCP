@@ -12,6 +12,6 @@ wheels/
 # Secrets and private data
 .env
 *.db
-credentials.json
+credentials*.json
 client_secret_*.json
-token.json
+token*.json

@@ -2,12 +2,14 @@
 
 import { useEffect, useState } from "react";
 import type { Step } from "./api";
+import { Cards, type Card } from "./cards";
 import { Orb } from "./orb";
 
 export type Message = {
   role: "user" | "assistant";
   text: string;
   tools: string[];
+  cards?: Card[];
   steps?: Step[];
   thoughts?: string;
   seconds?: number;
@@ -20,6 +22,16 @@ const labels: Record<string, [working: string, done: string]> = {
   web_search: ["Searching the web", "Searched the web"],
   find_place: ["Looking up the place", "Looked up the place"],
   travel_time: ["Measuring the route", "Measured the route"],
+  get_calendar_events: ["Checking your calendar", "Checked your calendar"],
+  search_flights: ["Searching for flights", "Searched for flights"],
+  search_products: ["Searching the shops", "Searched the shops"],
+  movies_in_cinemas: ["Finding movies in cinemas", "Found movies in cinemas"],
+  movie_info: ["Looking up the movie", "Looked up the movie"],
+  search_nearby: ["Looking for places", "Looked for places"],
+  search_videos: ["Searching YouTube", "Searched YouTube"],
+  order_food: ["Getting food links", "Got food links"],
+  book_cab: ["Getting cab links", "Got cab links"],
+  search_emails: ["Searching your email", "Searched your email"],
 };
 
 function label(name: string, state: Step["state"]) {
@@ -59,7 +71,7 @@ function Steps({ steps }: { steps: Step[] }) {
             <span className="text-accent-text">{label(step.name, step.state)}</span>
             <span className="text-muted wrap-anywhere">
               {" "}
-              {Object.values(step.arguments).join(step.name === "travel_time" ? " to " : ", ")}
+              {Object.values(step.arguments).filter(Boolean).join(step.name === "travel_time" ? " to " : ", ")}
               {step.state === "failed" && " (did not work, trying again)"}
             </span>
           </span>
@@ -110,6 +122,7 @@ export function Reply({ message, onCopy, copied }: { message: Message; onCopy: (
         )}
 
         {message.text && <TypedText text={message.text} animate={Boolean(message.live)} />}
+        {message.cards && message.cards.length > 0 && <Cards cards={message.cards} />}
         {!message.live && (
           <button onClick={onCopy} className="self-start text-sm text-muted hover:text-foreground">
             {copied ? "Copied" : "Copy"}

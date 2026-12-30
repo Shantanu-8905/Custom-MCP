@@ -269,6 +269,61 @@ textarea:focus-visible {
   }
 }
 
+@property --filled {
+  syntax: "<integer>";
+  inherits: true;
+  initial-value: 0;
+}
+.progress-button {
+  position: relative;
+  overflow: hidden;
+}
+.progress-button::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: calc(var(--filled) * 1%);
+}
+.progress-button[data-progress="working"] {
+  cursor: progress;
+  background: color-mix(in oklab, var(--accent) 45%, black);
+  transition: --filled 0.28s ease-out;
+}
+.progress-button[data-progress="working"]::before {
+  background:
+    linear-gradient(100deg, transparent 30%, rgb(255 255 255 / 0.3) 50%, transparent 70%) 100% 0 / 250% 100%,
+    var(--accent);
+  box-shadow: 0 0 18px var(--dot);
+  animation: shimmer 1.1s linear infinite;
+}
+.progress-button[data-progress="working"] span::after {
+  counter-reset: filled var(--filled);
+  content: " " counter(filled) "%";
+  font-variant-numeric: tabular-nums;
+}
+.progress-button[data-progress="failed"] {
+  background: #b3261e;
+  animation: shake 0.4s;
+}
+@keyframes shake {
+  20%,
+  60% {
+    transform: translateX(-6px);
+  }
+  40%,
+  80% {
+    transform: translateX(6px);
+  }
+}
+.opening {
+  animation: open 0.45s ease-out;
+}
+@keyframes open {
+  from {
+    opacity: 0;
+  }
+}
+
 .composer {
   transition: box-shadow 0.3s;
 }

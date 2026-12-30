@@ -69,6 +69,21 @@ export function SettingsDialog({ ref, settings, onChange }: Props) {
           />
         </label>
 
+        <label className="flex flex-col gap-2 font-medium">
+          Your area
+          <input
+            value={settings.area}
+            onChange={(event) => onChange({ area: event.target.value })}
+            maxLength={100}
+            placeholder="Baner, Pune"
+            aria-describedby="area-help"
+            className="rounded-xl border border-line bg-transparent px-3 py-2 font-normal"
+          />
+          <span id="area-help" className="text-sm font-normal text-muted">
+            Used for questions like &quot;ATM near me&quot;. It is sent to Groq with your questions.
+          </span>
+        </label>
+
         <Choices
           label="Theme"
           name="theme"

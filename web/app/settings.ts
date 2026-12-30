@@ -5,6 +5,7 @@ export const backgrounds = ["moving", "still"] as const;
 
 export type Settings = {
   name: string;
+  area: string;
   theme: (typeof themes)[number];
   accent: (typeof accents)[number];
   size: (typeof sizes)[number];
@@ -14,6 +15,7 @@ export type Settings = {
 
 export const defaultSettings: Settings = {
   name: "My Assistant",
+  area: "",
   theme: "system",
   accent: "teal",
   size: "medium",
